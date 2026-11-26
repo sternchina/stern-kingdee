@@ -30,7 +30,7 @@ OUTPUT_DIR = WORKSPACE / "output"
 LOG_DIR = WORKSPACE / "log"
 DEFAULT_NETWORK_OUTPUT = r"\\192.168.1.181\12_SupplyChain\07_MPS\MPS_Upgrade"
 
-# 文件名 → 网络子目录映射（与 sync_and_generate.py 保持一致）
+# 旧逻辑文件 → 网络子目录映射（只含 K3_Data_* 系列；其余文件走部门文件夹同步）
 FILE_NET_MAP = {
     "物料清单列表.xlsx": "K3_Data_BOM",
     "K3_BOM.xlsx": "K3_Data_BOM",
@@ -50,14 +50,6 @@ FILE_NET_MAP = {
     "K3_Forecast.xlsx": "K3_Data_SalesForecast",
     "物料列表.xlsx": "K3_MaterialMaster",
     "K3_MaterialMaster.xlsx": "K3_MaterialMaster",
-    "销售出库单列表.xlsx": "K3_Sales_Deliveries",
-    "K3_Sales_Deliveries.xlsx": "K3_Sales_Deliveries",
-    "供应商列表.xlsx": "K3_Supplier_Master",
-    "K3_Supplier_Master.xlsx": "K3_Supplier_Master",
-    "客户列表.xlsx": "K3_Customer_Master",
-    "K3_Customer_Master.xlsx": "K3_Customer_Master",
-    "采购入库单列表.xlsx": "K3_PurchaseReceipt_2026",
-    "K3_PurchaseReceipt_2026.xlsx": "K3_PurchaseReceipt_2026",
 }
 PROGRESS_FILE = WORKSPACE / ".progress.json"
 
@@ -85,6 +77,10 @@ FORM_DEFS = [
     {"id": "BD_Supplier", "name": "供应商列表", "desc": "供应商主数据"},
     {"id": "BD_Customer", "name": "客户列表", "desc": "客户主数据"},
     {"id": "STK_InStock", "name": "采购入库单", "desc": "采购入库明细（2026）"},
+    {"id": "PUR_ReceiveBill", "name": "收料通知单", "desc": "收料通知明细"},
+    {"id": "SAL_SaleOrder", "name": "销售订单", "desc": "销售订单明细"},
+    {"id": "SAL_DELIVERYNOTICE", "name": "发货通知单", "desc": "发货通知明细"},
+    {"id": "PRD_MORPT", "name": "生产汇报单", "desc": "生产汇报明细"},
 ]
 
 LANG_DEFS = [
@@ -145,35 +141,57 @@ def _read_progress() -> dict:
 
 
 def _sync_to_network(network_root: str) -> dict | None:
-    """将本地 output 目录中的 xlsx 文件同步到网络共享目录，每个文件对应独立子目录。"""
+    """将本地 output 目录中的 xlsx 文件同步到输入框指定的网络共享目录，每个文件对应独立子目录。"""
     if not OUTPUT_DIR.exists():
-        print(f"[同步] 本地 output 目录不存在，跳过同步")
+        print("[同步] 本地 output 目录不存在，跳过同步")
         return None
     if not network_root:
-        print(f"[同步] 未指定网络输出路径，跳过同步")
+        print("[同步] 未指定网络输出路径，跳过同步")
         return None
 
     xlsx_files = list(OUTPUT_DIR.glob("*.xlsx"))
     print(f"[同步] 本地 output 共 {len(xlsx_files)} 个 xlsx 文件，目标根: {network_root}")
 
     if not xlsx_files:
-        print(f"[同步] 无 xlsx 文件需要复制")
+        print("[同步] 无 xlsx 文件需要复制")
         return {"copied": 0, "total": 0, "log": "无文件需复制"}
 
     all_log_lines = []
 
-    # 网络认证参数
-    parts = Path(network_root).parts
-    share_root = parts[0].rstrip("\\") if parts else network_root
+    # 网络认证参数（用字符串解析，兼容 Windows 与 WSL）
+    norm_root = network_root.rstrip("\\")
     net_user = r"STERN\shenjj"
     net_pass = r"zH820303."
-    root_sub_path = str(Path(network_root)).replace(share_root, "").strip("\\")
+    if norm_root.startswith("\\\\"):
+        _parts = norm_root.split("\\")
+        # ['', '', '192.168.1.181', '12_SupplyChain', '07_MPS', ...]
+        share_root = "\\\\" + _parts[2] + "\\" + _parts[3]
+        root_sub_path = "\\".join(_parts[4:])
+    else:
+        _parts = norm_root.split("\\")
+        share_root = _parts[0]
+        root_sub_path = "\\".join(_parts[1:])
+
+    is_wsl = sys.platform.startswith("linux")
+    cmd_exe = "cmd.exe" if is_wsl else "cmd"
+    run_cwd = "/mnt/c" if (is_wsl and Path("/mnt/c").is_dir()) else None
+
+    def _win_path(p) -> str:
+        if not is_wsl:
+            return str(p).replace("/", "\\")
+        try:
+            r = subprocess.run(["wslpath", "-w", str(p)], capture_output=True, text=True, timeout=10)
+            if r.returncode == 0 and r.stdout.strip():
+                return r.stdout.strip()
+        except Exception:
+            pass
+        return str(p).replace("/", "\\")
 
     # 生成临时批处理脚本：映射驱动器 → 创建子目录 → 复制 → 断开驱动器
     import tempfile
     bat_lines = [
-        f'net use * /delete /yes 2>nul',
-        f'timeout /t 1 /nobreak >nul',
+        'net use * /delete /yes 2>nul',
+        'timeout /t 1 /nobreak >nul',
         f'net use Z: {share_root} {net_pass} /user:{net_user} /persistent:no',
     ]
     for f in xlsx_files:
@@ -181,7 +199,7 @@ def _sync_to_network(network_root: str) -> dict | None:
         if not sub_dir:
             print(f"[同步] 跳过未映射文件: {f.name}")
             continue
-        src = str(f).replace("/", "\\")
+        src = _win_path(f)
         if root_sub_path:
             dst_dir = f"Z:\\{root_sub_path}\\{sub_dir}"
         else:
@@ -189,17 +207,19 @@ def _sync_to_network(network_root: str) -> dict | None:
         bat_lines.append(f'if not exist "{dst_dir}" mkdir "{dst_dir}"')
         dst = f"{dst_dir}\\{f.name}"
         bat_lines.append(f'copy /Y "{src}" "{dst}"')
-    bat_lines.append(f'net use Z: /delete /yes')
+    bat_lines.append('net use Z: /delete /yes')
     bat_lines.append('exit /b 0')
 
     bat_content = "\r\n".join(bat_lines)
     bat_file = Path(tempfile.gettempdir()) / "bom_sync.bat"
     bat_file.write_text(bat_content, encoding="gbk")
+    bat_path = _win_path(bat_file) if is_wsl else str(bat_file)
 
-    print(f"[同步] 执行批处理同步")
+    print("[同步] 执行批处理同步")
     try:
         result = subprocess.run(
-            ["cmd", "/c", str(bat_file)],
+            [cmd_exe, "/c", bat_path],
+            cwd=run_cwd,
             capture_output=True, text=True, timeout=180,
             encoding="gbk", errors="replace",
         )
@@ -211,7 +231,7 @@ def _sync_to_network(network_root: str) -> dict | None:
                 if line:
                     print(f"[同步] {line}")
                     all_log_lines.append(line)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         msg = f"批处理执行失败: {e}"
         print(f"[同步] {msg}")
         all_log_lines.append(msg)
@@ -226,16 +246,12 @@ def _sync_to_network(network_root: str) -> dict | None:
     copied = 0
     for f in xlsx_files:
         sub_dir = FILE_NET_MAP.get(f.name)
-        if sub_dir:
-            dest_file = Path(network_root) / sub_dir / f.name
-        else:
-            dest_file = Path(network_root) / f.name
+        dest_file = (Path(network_root) / sub_dir / f.name) if sub_dir else (Path(network_root) / f.name)
         if dest_file.exists():
             copied += 1
 
     print(f"[同步] 完成，成功复制 {copied}/{len(xlsx_files)} 个文件")
     return {"copied": copied, "total": len(xlsx_files), "log": "\n".join(all_log_lines)}
-
 
 # ── 日志写入 ───────────────────────────────────────────────────────────────────
 def _write_run_log(
@@ -322,6 +338,25 @@ def _write_run_log(
     return log_file
 
 
+def _sync_dept_files() -> None:
+    """把非旧逻辑文件同步到 99_Share\\04_IT 下部门文件夹（dept_sync 规则）。"""
+    try:
+        from dept_sync import sync_files_to_departments
+    except Exception as exc:
+        print(f"[部门同步] dept_sync 导入失败: {exc}")
+        return
+    legacy_names = set(FILE_NET_MAP.keys())
+    files = [
+        f for f in OUTPUT_DIR.glob("*.xlsx")
+        if f.name not in legacy_names and not f.name.startswith("~$")
+    ]
+    if not files:
+        print("[部门同步] 无部门文件需要同步")
+        return
+    print(f"[部门同步] 共 {len(files)} 个部门文件")
+    sync_files_to_departments(files)
+
+
 # ── 运行主程序 ─────────────────────────────────────────────────────────────────
 def _run_sync(forms: list[str], langs: list[str], network_output: str) -> None:
     global _current_process
@@ -387,6 +422,7 @@ def _run_sync(forms: list[str], langs: list[str], network_output: str) -> None:
 
         _update_progress(total_steps, "正在同步到网络共享目录...", 98)
         sync_detail = _sync_to_network(network_output)
+        _sync_dept_files()
         _update_progress(total_steps, "完成!", 100)
         _finish_progress()
 

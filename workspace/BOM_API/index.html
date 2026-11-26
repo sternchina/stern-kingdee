@@ -825,7 +825,7 @@
       <span class="icon form-icon">&#128193;</span>
       输出位置
     </div>
-    <div class="card-desc">设置网络共享输出路径，文件将同时输出到本地和网络位置</div>
+    <div class="card-desc">设置网络共享输出路径，文件将按子目录同步到该位置</div>
     <div class="output-input-row">
       <input type="text" id="networkOutputPath" placeholder="例如：\\192.168.1.181\12_SupplyChain\07_MPS\MPS_Upgrade" value="\\192.168.1.181\12_SupplyChain\07_MPS\MPS_Upgrade">
     </div>
@@ -940,6 +940,8 @@ const FORMS = [
   { id: 'BD_Supplier', name: '供应商列表', desc: '供应商主数据' },
   { id: 'BD_Customer', name: '客户列表', desc: '客户主数据' },
   { id: 'STK_InStock', name: '采购入库单', desc: '采购入库明细（2026）' },
+  { id: 'SAL_DELIVERYNOTICE', name: '发货通知单', desc: '发货通知明细' },
+  { id: 'PRD_MORPT', name: '生产汇报单', desc: '生产汇报明细' },
 ];
 
 const LANGS = [

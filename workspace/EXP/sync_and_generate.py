@@ -5757,13 +5757,18 @@ def _sync_to_network(network_root: str) -> None:
         print(f"[同步] 无 xlsx 文件需要复制")
         return
 
-    # 网络认证参数：所有文件统一使用 \\192.168.1.181\99_Share\04_IT\KingdeeExport
-    NETWORK_BASE = r"\\192.168.1.181\99_Share\04_IT\KingdeeExport"
-    parts = Path(NETWORK_BASE).parts
-    share_root = parts[0].rstrip("\\") if parts else NETWORK_BASE
+    # 网络认证参数：目标来自 --netaddr（默认 12_SupplyChain\07_MPS\MPS_Upgrade）
+    norm_root = network_root.rstrip("\\")
     net_user = r"STERN\shenjj"
     net_pass = r"zH820303."
-    share_sub = str(Path(NETWORK_BASE)).replace(share_root, "").strip("\\")
+    if norm_root.startswith("\\\\"):
+        _parts = norm_root.split("\\")
+        share_root = "\\\\" + _parts[2] + "\\" + _parts[3]
+        share_sub = "\\".join(_parts[4:])
+    else:
+        _parts = norm_root.split("\\")
+        share_root = _parts[0]
+        share_sub = "\\".join(_parts[1:])
 
     # 生成临时批处理脚本：映射驱动器 → 创建子目录 → 复制 → 断开驱动器
     bat_lines = [
@@ -5781,7 +5786,7 @@ def _sync_to_network(network_root: str) -> None:
         bat_lines.append(f'if not exist "{dst_dir}" mkdir "{dst_dir}"')
         dst = f"{dst_dir}\\{f.name}"
         bat_lines.append(f'copy /Y "{src}" "{dst}"')
-        print(f"[同步] {f.name} → {NETWORK_BASE}\\{sub_dir}")
+        print(f"[同步] {f.name} → {norm_root}\\{sub_dir}")
     bat_lines.append(f'net use Z: /delete /yes')
     bat_lines.append('exit /b 0')
 
