@@ -17,10 +17,17 @@ import sys
 from pathlib import Path
 
 DEPT_ROOT = r"\\192.168.1.181\99_Share\04_IT"
-DEPARTMENTS = ("Sales_Department", "Supply_Chain_Department", "Warehouse_Department")
+DEPARTMENTS = ("Sales_Department", "Supply_Chain_Department", "Warehouse_Department", "Finance_Department")
 
 # 程序输出名 → 部门文件夹中实际使用的名字（同名文件夹名/文件名；用户手工改名后在此添加）
-FILE_ALIASES: dict[str, str] = {}
+FILE_ALIASES: dict[str, str] = {
+    # 英文版销售出库单放进 "K3_Sales_Deliveries" 同名文件夹（与中文版共用文件夹名）
+    "k3_sales_deliveries_en.xlsx": "k3_sales_deliveries.xlsx",
+    # 生产入库单放进 "K3_Data_Production_Receipts_MTD" 同名文件夹
+    "k3_production_receipts.xlsx": "k3_data_production_receipts_mtd.xlsx",
+    # 采购订单2024放进 "K3_Purchase_Orders" 同名文件夹
+    "k3_purchaseorder_2026.xlsx": "k3_purchase_orders.xlsx",
+}
 
 # 固定部门归属：即使部门文件夹里还没有同名文件夹/文件，也会同步并创建同名文件夹
 FILE_DEPARTMENTS = {
@@ -28,6 +35,11 @@ FILE_DEPARTMENTS = {
     "productionreport.xlsx": "Warehouse_Department",
     "receivables.xlsx": "Supply_Chain_Department",
     "k3_salesorders.xlsx": "Supply_Chain_Department",
+    "k3_sales_deliveries.xlsx": "Warehouse_Department",        # 中文版只给仓库
+    "k3_sales_deliveries_en.xlsx": "Supply_Chain_Department",  # 英文版只给供应链
+    "k3_production_receipts.xlsx": "Supply_Chain_Department",  # 生产入库单同时放供应链
+    "k3_payables.xlsx": "Finance_Department",                  # 应付单放财务
+    "k3_purchaseorder_2026.xlsx": "Supply_Chain_Department",   # 采购订单2024放供应链
 }
 
 _IS_WSL = sys.platform.startswith("linux")
@@ -108,35 +120,24 @@ def sync_files_to_departments(files, root: str = DEPT_ROOT, logger=print) -> dic
     copied_files: list[str] = []
     log_lines: list[str] = []
 
-    # 本次待同步文件里存在的文件名，用于判断“旧命名文件”是否应让位给程序输出名
-    present = {Path(f).name.lower() for f in files}
-
     for f in files:
         src = Path(f)
         name = src.name
         stem = src.stem
         dst_name = name
 
-        # 如果本次同时存在程序输出名和旧命名文件，只同步程序输出名
-        superseded = any(
-            alias == name.lower() and canon in present
-            for canon, alias in FILE_ALIASES.items()
-        )
-        if superseded:
-            log_lines.append(f"旧命名文件，跳过: {name}")
-            continue
-
         forced_dept = FILE_DEPARTMENTS.get(name.lower())
+        alias = FILE_ALIASES.get(name.lower())
+        alias_stem = Path(alias).stem if alias else None
+        alias_stem_key = alias_stem.lower() if alias_stem else None
         if forced_dept:
             targets = [(forced_dept, "wrapped")]
         else:
-            alias = FILE_ALIASES.get(name.lower())
-            alias_stem = Path(alias).stem.lower() if alias else None
             targets = []
             for dept in DEPARTMENTS:
                 if stem.lower() in dept_subdirs[dept]:
                     targets.append((dept, "wrapped"))
-                elif alias_stem and alias_stem in dept_subdirs[dept]:
+                elif alias_stem_key and alias_stem_key in dept_subdirs[dept]:
                     targets.append((dept, "wrapped"))
                 elif name.lower() in dept_files[dept]:
                     targets.append((dept, "direct"))
@@ -152,7 +153,9 @@ def sync_files_to_departments(files, root: str = DEPT_ROOT, logger=print) -> dic
         for dept, style in targets:
             try:
                 if style == "wrapped":
-                    dst_dir = f"{root}\\{dept}\\{stem}"
+                    # 有别名时用别名对应的文件夹名（如 _EN 版放进 K3_Sales_Deliveries 文件夹）
+                    folder_stem = alias_stem if alias_stem else stem
+                    dst_dir = f"{root}\\{dept}\\{folder_stem}"
                     # 确保同名文件夹存在（分开传参，避免 WSL 下引号问题）
                     _run([_CMD, "/c", "if", "not", "exist", dst_dir, "mkdir", dst_dir])
                     dst = f"{dst_dir}\\{dst_name}"
@@ -166,8 +169,9 @@ def sync_files_to_departments(files, root: str = DEPT_ROOT, logger=print) -> dic
                 if r.returncode == 0:
                     copied += 1
                     if style == "wrapped":
-                        copied_files.append(f"{dept}\\{stem}\\{dst_name}")
-                        line = f"{name} -> {dept}\\{stem}"
+                        folder_stem = alias_stem if alias_stem else stem
+                        copied_files.append(f"{dept}\\{folder_stem}\\{dst_name}")
+                        line = f"{name} -> {dept}\\{folder_stem}"
                     else:
                         copied_files.append(f"{dept}\\{dst_name}")
                         line = f"{name} -> {dept}"

@@ -70,6 +70,7 @@ FORM_DEFS = [
     {"id": "PLN_PLANORDER", "name": "计划订单", "desc": "计划订单"},
     {"id": "PRD_MO", "name": "生产订单", "desc": "生产制造订单"},
     {"id": "PUR_PurchaseOrder", "name": "采购订单", "desc": "采购订单"},
+    {"id": "PUR_PurchaseOrder2024", "name": "采购订单2024", "desc": "采购订单(2024起,供应链文件夹)"},
     {"id": "PRD_INSTOCK", "name": "生产入库单", "desc": "生产入库"},
     {"id": "STK_Inventory", "name": "即时库存", "desc": "库存查询"},
     {"id": "PRD_PickMtrl", "name": "生产领料单", "desc": "生产领料（需单独选择）"},
@@ -79,6 +80,7 @@ FORM_DEFS = [
     {"id": "STK_InStock", "name": "采购入库单", "desc": "采购入库明细（2026）"},
     {"id": "PUR_ReceiveBill", "name": "收料通知单", "desc": "收料通知明细"},
     {"id": "SAL_SaleOrder", "name": "销售订单", "desc": "销售订单明细"},
+    {"id": "AP_Payable", "name": "应付单", "desc": "应付单明细"},
     {"id": "SAL_DELIVERYNOTICE", "name": "发货通知单", "desc": "发货通知明细"},
     {"id": "PRD_MORPT", "name": "生产汇报单", "desc": "生产汇报明细"},
 ]
@@ -346,9 +348,12 @@ def _sync_dept_files() -> None:
         print(f"[部门同步] dept_sync 导入失败: {exc}")
         return
     legacy_names = set(FILE_NET_MAP.keys())
+    # 除部门文件外，以下旧逻辑文件也同时同步到部门文件夹（固定归属见 dept_sync.py）
+    dual_sync_names = {"K3_Production_Receipts.xlsx"}
     files = [
         f for f in OUTPUT_DIR.glob("*.xlsx")
-        if f.name not in legacy_names and not f.name.startswith("~$")
+        if (f.name not in legacy_names or f.name in dual_sync_names)
+        and not f.name.startswith("~$")
     ]
     if not files:
         print("[部门同步] 无部门文件需要同步")
