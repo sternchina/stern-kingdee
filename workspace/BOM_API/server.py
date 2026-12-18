@@ -71,6 +71,8 @@ FORM_DEFS = [
     {"id": "PRD_MO", "name": "生产订单", "desc": "生产制造订单"},
     {"id": "PUR_PurchaseOrder", "name": "采购订单", "desc": "采购订单"},
     {"id": "PUR_PurchaseOrder2024", "name": "采购订单2024", "desc": "采购订单(2024起,供应链文件夹)"},
+    {"id": "PUR_Contract", "name": "采购合同", "desc": "采购合同(英文,供应链文件夹)"},
+    {"id": "STK_MisDelivery", "name": "其他出库单", "desc": "其他出库单(英文,供应链文件夹)"},
     {"id": "PRD_INSTOCK", "name": "生产入库单", "desc": "生产入库"},
     {"id": "STK_Inventory", "name": "即时库存", "desc": "库存查询"},
     {"id": "PRD_PickMtrl", "name": "生产领料单", "desc": "生产领料（需单独选择）"},

@@ -1,0 +1,34 @@
+[33m7874b88[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m 更新项目
+ workspace/BOM_API/dept_sync.py                        |  44 [32m+[m[31m-[m
+ workspace/BOM_API/map/bom_code_map.json               |  32 [32m+[m[31m-[m
+ workspace/BOM_API/map/inv_lot_name_map.json           | 216 [32m+++++++[m[31m-[m
+ workspace/BOM_API/map/material_attr_map.json          |   5 [32m+[m[31m-[m
+ workspace/BOM_API/map/material_code_map.json          |  38 [32m+[m[31m-[m
+ workspace/BOM_API/map/material_expiry_period_map.json |   9 [32m+[m[31m-[m
+ workspace/BOM_API/map/material_ingred_name_map.json   |   3 [32m+[m[31m-[m
+ workspace/BOM_API/map/material_name_map.json          |  38 [32m+[m[31m-[m
+ workspace/BOM_API/map/material_schedule_code_map.json |   5 [32m+[m[31m-[m
+ workspace/BOM_API/map/material_spec_map.json          |  38 [32m+[m[31m-[m
+ workspace/BOM_API/map/po_aux_prop_name_map.json       | 418 [32m++++++++++++[m[31m----[m
+ workspace/BOM_API/map/qc_scheme_code_map.json         |   8 [32m+[m[31m-[m
+ workspace/BOM_API/map/qc_scheme_name_map.json         |   8 [32m+[m[31m-[m
+ workspace/BOM_API/output/K3_18015_PickingList.xlsx    | Bin [31m11224390[m -> [32m11298517[m bytes
+ workspace/BOM_API/output/K3_BOM.xlsx                  | Bin [31m4884378[m -> [32m4907503[m bytes
+ workspace/BOM_API/output/K3_Customer_Master.xlsx      | Bin [31m124581[m -> [32m124581[m bytes
+ workspace/BOM_API/output/K3_DeliveryNotice.xlsx       | Bin [31m1232766[m -> [32m1243770[m bytes
+ workspace/BOM_API/output/K3_Forecast.xlsx             | Bin [31m3255412[m -> [32m3315437[m bytes
+ workspace/BOM_API/output/K3_Inventory.xlsx            | Bin [31m129966[m -> [32m129155[m bytes
+ workspace/BOM_API/output/K3_ManufacturingOrders.xlsx  | Bin [31m1388525[m -> [32m1399148[m bytes
+ workspace/BOM_API/output/K3_MaterialMaster.xlsx       | Bin [31m1054556[m -> [32m1069209[m bytes
+ workspace/BOM_API/output/K3_PlannedOrders.xlsx        | Bin [31m14808[m -> [32m14137[m bytes
+ workspace/BOM_API/output/K3_Production_Receipts.xlsx  | Bin [31m1602868[m -> [32m1711621[m bytes
+ workspace/BOM_API/output/K3_PurchaseOrders.xlsx       | Bin [31m243400[m -> [32m249717[m bytes
+ workspace/BOM_API/output/K3_Purchase_Receipts.xlsx    | Bin [31m1201597[m -> [32m1216936[m bytes
+ workspace/BOM_API/output/K3_SalesOrders.xlsx          | Bin [31m1861574[m -> [32m1871571[m bytes
+ workspace/BOM_API/output/K3_Sales_Deliveries.xlsx     | Bin [31m3049183[m -> [32m3139597[m bytes
+ workspace/BOM_API/output/K3_Supplier_Master.xlsx      | Bin [31m273120[m -> [32m273351[m bytes
+ workspace/BOM_API/output/ProductionReport.xlsx        | Bin [31m895540[m -> [32m903150[m bytes
+ workspace/BOM_API/output/receivables.xlsx             | Bin [31m292183[m -> [32m294843[m bytes
+ workspace/BOM_API/server.py                           |   7 [32m+[m[31m-[m
+ workspace/BOM_API/sync_and_generate.py                | 826 [32m++++++++++++++++++++++++++++++[m[31m-[m
+ 32 files changed, 1539 insertions(+), 156 deletions(-)

@@ -341,6 +341,8 @@ CUSTOMER_FIELDS = [
     "FApproverID.FName",                # 审核人
     "FCOUNTRY.FNumber",                 # 国家/地区（基础资料编码）
     "FApproveDate",                     # 审核日期
+    "FCreateDate",                      # 创建日期（Created on）
+    "FCreatorId.FName",                 # 创建人（Created by）
     "FADDRESS",                         # 地址
     "FZIP",                             # 邮政编码
     "F_PALW_Assistant_83g.FDataValue",  # 客户星级（对应模板 Customer Segment）
@@ -372,6 +374,10 @@ CUSTOMER_HEADER_MAP = {
     "国家/地区": "FCOUNTRY.FNumber",
     "Approved on": "FApproveDate",
     "审核日期": "FApproveDate",
+    "Created on": "FCreateDate",
+    "创建日期": "FCreateDate",
+    "Created by": "FCreatorId.FName",
+    "创建人": "FCreatorId.FName",
     "Address": "FADDRESS",
     "地址": "FADDRESS",
     "Postal Code": "FZIP",
@@ -740,7 +746,7 @@ PAYABLE_NUMBER_FORMATS = {
 
 # ── 采购订单2024（新模板 K3_PurchaseOrder_2026.xlsx，放供应链文件夹） ─────────
 PO2024_FORM_KEY = "PUR_PurchaseOrder2024"
-PO2024_DATE_FILTER = "FDate>='2024-01-01' and FBillNo not like '%TR%'"
+PO2024_DATE_FILTER = "FDate>='2023-01-01' and FBillNo not like '%TR%'"
 
 PO2024_FIELDS = [
     "FBillNo",                   # Doc No.
@@ -825,6 +831,141 @@ PO2024_NUMBER_FORMATS = {
     "FAmount_LC": "#,##0.00",
     "FEntryTaxRate": "#,##0.00",
     "FEntryTaxAmount": "#,##0.00",
+}
+
+# ── 采购合同（模板 PUR_Contract_采购合同_英文模板.xlsx，放供应链文件夹） ─────────
+CONTRACT_FORM_KEY = "PUR_Contract"
+CONTRACT_DATE_FILTER = "FDate>='2023-01-01'"
+
+CONTRACT_FIELDS = [
+    "FBillNo",                          # Doc No.
+    "FDate",                            # Contract Date
+    "FEndDate",                         # End Date
+    "FSupplierId",                      # Supplier ID（中文名兜底用）
+    "FSupplierId.FNumber",              # Supplier Code
+    "FSupplierId.FName",                # Supplier Name（1033）
+    "FSupplierId.F_PALW_Text_qtr",      # Supplier English Name（自定义字段）
+    "FDocumentStatus",                  # Doc Status
+    "FApproverId.FName",                # Approver（1033）
+    "FCloseStatus",                     # Closing Status（A/B）
+    "FMaterialId.FNumber",              # Material Code
+    "FMaterialId.FName",                # Material Name（1033）
+    "FAuxPropId",                       # Secondary Property ID（解析包装规格名）
+    "FUnitId.FName",                    # Purchase Unit（1033）
+    "FQty",                             # Contract Qty
+    "FTaxNetPrice",                     # Tax-inclusive U/P
+    "FAllAmount",                       # Tax-inclusive Price
+    "FORDERJOINQTY",                    # Order Join Qty（订单关联数量）
+    "FBaseAPJoinQty",                   # Inbound Qty（入库数量）
+    "FMRPCloseStatus",                  # Close Business（A/B）
+    "FSettleCurrId.FCODE",              # Settlement Currency
+    "FPayConditionId",                  # Payment Terms ID（兜底）
+    "FPayConditionId.FName",            # Payment Terms（1033）
+]
+
+# 模板列顺序 → 数据列（位置映射，与 PUR_Contract_采购合同_英文模板.xlsx 22 列表头一致）
+CONTRACT_COLUMN_MAP = [
+    "FBillNo",                          # 1  Doc No.
+    "FDate",                            # 2  Contract Date
+    "FEndDate",                         # 3  End Date
+    "FSupplierId.FNumber",              # 4  Supplier Code
+    "__SUPPLIER_CN__",                  # 5  Supplier（中文名）
+    "FSupplierId.F_PALW_Text_qtr",      # 6  Supplier English Name
+    "FDocumentStatus",                  # 7  Doc Status
+    "FApproverId.FName",                # 8  Approver
+    "FCloseStatus",                     # 9  Closing Status
+    "FMaterialId.FNumber",              # 10 Material Code
+    "FMaterialId.FName",                # 11 Material Name
+    "__AUX_PROP__",                     # 12 Secondary Property（包装规格名）
+    "FUnitId.FName",                    # 13 Purchase Unit
+    "FQty",                             # 14 Contract Qty
+    "FTaxNetPrice",                     # 15 Tax-inclusive U/P
+    "FAllAmount",                       # 16 Tax-inclusive Price
+    "FORDERJOINQTY",                    # 17 Order Join Qty
+    "__NOT_INBOUND__",                  # 18 Not Inbound Contract&Order Qty（=合同数量-入库数量）
+    "FBaseAPJoinQty",                   # 19 Inbound Qty
+    "FSettleCurrId.FCODE",              # 20 Settlement Currency
+    "FPayConditionId.FName",            # 21 Payment Terms
+    "FMRPCloseStatus",                  # 22 Close Business
+]
+
+CONTRACT_STATUS_MAP = {
+    "FDocumentStatus": {
+        "A": "Draft", "B": "Under Review", "C": "Approved",
+        "D": "Re-approving", "Z": "Draft",
+    },
+    "FCloseStatus": {"A": "Normal", "B": "Closed"},
+    "FMRPCloseStatus": {"A": "Not Closed", "B": "Close Business"},
+}
+
+CONTRACT_NUMBER_FORMATS = {
+    "FQty": "#,##0.0000",
+    "FTaxNetPrice": "#,##0.0000",
+    "FAllAmount": "#,##0.00",
+    "FORDERJOINQTY": "#,##0.0000",
+    "FBaseAPJoinQty": "#,##0.0000",
+    "__NOT_INBOUND__": "#,##0.0000",
+}
+
+# ── 其他出库单（模板 STK_MisDelivery_其他出库单_英文模板.xlsx，放供应链文件夹） ───
+MISDELIVERY_FORM_KEY = "STK_MisDelivery"
+MISDELIVERY_DATE_FILTER = "FDate>='2023-01-01'"
+
+MISDELIVERY_FIELDS = [
+    "FBillNo",                          # Doc No.
+    "FDate",                            # Date
+    "FDocumentStatus",                  # Doc Status
+    "FDeptId",                          # Picking Department ID（兜底）
+    "FDeptId.FName",                    # Picking Department（1033）
+    "FPickerId",                        # Picked by ID（兜底）
+    "FPickerId.FName",                  # Picked by（1033）
+    "FStockId",                         # Delivery Warehouse ID（兜底）
+    "FStockId.FName",                   # Delivery Warehouse（1033）
+    "FMaterialId.FNumber",              # Material Code
+    "FMaterialId.FName",                # Material Name（1033）
+    "FMaterialId.FSpecification",       # Specification
+    "FAuxPropId",                       # Secondary Property ID（解析包装规格名）
+    "FUnitID",                          # UoM ID（兜底）
+    "FUnitID.FName",                    # UoM（1033）
+    "FQty",                             # Actual Ship Qty
+    "FAmount",                          # Total Cost
+    "FLot",                             # Lot No. ID（兜底）
+    "FLot.FNumber",                     # Lot No.
+    "FStockLocId",                      # Bin ID（弹性域地面/线边仓位解析用）
+]
+
+# 模板列顺序 → 数据列（位置映射，与 STK_MisDelivery_其他出库单_英文模板.xlsx 18 列表头一致）
+MISDELIVERY_COLUMN_MAP = [
+    "FMaterialId.FNumber",              # 1  Material Code
+    "FMaterialId.FName",                # 2  Material Name
+    "FBillNo",                          # 3  Doc No.
+    "FUnitID.FName",                    # 4  UoM
+    "FStockId.FName",                   # 5  Delivery Warehouse
+    "FMaterialId.FSpecification",       # 6  Specification
+    "__AUX_PROP__",                     # 7  Secondary Property.RM Specification.Name
+    "FAmount",                          # 8  Total Cost
+    "FPickerId.FName",                  # 9  Picked by
+    "FDeptId.FName",                    # 10 Picking Department
+    "FLot.FNumber",                     # 11 Lot No.
+    "FDate",                            # 12 Date
+    "FDocumentStatus",                  # 13 Doc Status
+    "FQty",                             # 14 Actual Ship Qty
+    "__BIN_GROUND_CODE__",              # 15 Bin Ground Location Code
+    "__BIN_GROUND_NAME__",              # 16 Bin Ground Location Name
+    "__BIN_LINE_CODE__",                # 17 Bin Line-side Location Code
+    "__BIN_LINE_NAME__",                # 18 Bin Line-side Location Name
+]
+
+MISDELIVERY_STATUS_MAP = {
+    "FDocumentStatus": {
+        "A": "Draft", "B": "Under Review", "C": "Approved",
+        "D": "Re-approving", "Z": "Draft",
+    },
+}
+
+MISDELIVERY_NUMBER_FORMATS = {
+    "FQty": "#,##0.0000",
+    "FAmount": "#,##0.00",
 }
 
 # ── 发货通知单 ────────────────────────────────────────────────────────────────
@@ -2633,6 +2774,164 @@ def fetch_all_from_kingdee(skip_fetch: bool = False, form: str = "all") -> None:
         except Exception as e:
             logger.error("PUR_PurchaseOrder2024 数据拉取失败: %s", e, exc_info=True)
             print(f"  [错误] PUR_PurchaseOrder2024 数据拉取失败: {e}")
+            import traceback
+            traceback.print_exc()
+        finally:
+            if en_client is not None:
+                try:
+                    en_client.close()
+                except Exception:
+                    pass
+
+    # 步骤20: 导出 PUR_Contract（采购合同，新模板 PUR_Contract_采购合同_英文模板.xlsx）
+    if form == "all" or form == CONTRACT_FORM_KEY:
+        print(f"\n[步骤20] 导出 {CONTRACT_FORM_KEY}（采购合同）")
+        en_client = None
+        try:
+            en_client = _client_with_locale(1033)
+            all_rows = []
+            start_row, limit = 0, 2000
+            total_fetched = 0
+            print(f"  [字段] {len(CONTRACT_FIELDS)} 个")
+            print(f"  [过滤] {CONTRACT_DATE_FILTER}")
+            print("  [语言] LCID 1033（英文名称）")
+            print("  [数据] 正在分页查询...")
+            while True:
+                rows = en_client.execute_bill_query({
+                    "FormId": CONTRACT_FORM_KEY,
+                    "FieldKeys": ",".join(CONTRACT_FIELDS),
+                    "FilterString": CONTRACT_DATE_FILTER,
+                    "OrderString": "FBillNo DESC",
+                    "TopRowCount": 0,
+                    "StartRow": start_row,
+                    "Limit": limit,
+                })
+                if not rows:
+                    break
+                all_rows.extend(rows)
+                total_fetched += len(rows)
+                print(f"    已获取 {total_fetched} 行...")
+                if len(rows) < limit:
+                    break
+                start_row += limit
+
+            contract_df = pd.DataFrame(all_rows, columns=CONTRACT_FIELDS)
+
+            # 1033 名称缺失时用 2052 名称兜底
+            _fill_blank_names(contract_df, "FPayConditionId.FName", "FPayConditionId", "BD_PayCondition", client, "付款条件")
+
+            # 供应商中文名：按唯一供应商 ID 逐个用 View 解析（2052）
+            sup_ids = sorted({_id_str(v) for v in contract_df["FSupplierId"].dropna().unique() if _id_str(v)})
+            sup_cn_map: dict[str, str] = {}
+            for idx, sid in enumerate(sup_ids, 1):
+                name = _resolve_display_name(client, "BD_Supplier", sid, 2052)
+                if name:
+                    sup_cn_map[sid] = name
+                if idx % 50 == 0:
+                    print(f"  [中文名] 已解析 {idx}/{len(sup_ids)} 个供应商")
+            contract_df["FSupplierId.FName_CN"] = contract_df["FSupplierId"].map(
+                lambda v: sup_cn_map.get(_id_str(v), "")
+            )
+            print(f"  [中文名] 供应商中文名解析完成: {len(sup_cn_map)}/{len(sup_ids)}")
+
+            # 辅助属性（包装规格名）：复用 PO2024 的缓存，缺失的通过 View 解析
+            if "FAuxPropId" in contract_df.columns:
+                aux_ids = [
+                    str(int(float(v))) for v in contract_df["FAuxPropId"].dropna().unique()
+                    if str(v).strip() not in ("", "0", "0.0", "nan", "None")
+                ]
+                if aux_ids:
+                    seed = _load_generic_mapping("pickmtrl_aux_prop_name_map")
+                    cur = _load_generic_mapping("po_aux_prop_name_map")
+                    merged = {**seed, **cur}
+                    _save_generic_mapping("po_aux_prop_name_map", merged)
+                    _resolve_aux_prop_names(client, CONTRACT_FORM_KEY, contract_df, aux_ids, "po_aux_prop_name_map")
+                    print(f"  [辅助属性] 已解析 {len(aux_ids)} 个辅助属性ID")
+
+            contract_csv_path = DATA_DIR / f"{CONTRACT_FORM_KEY}_{RUN_TS}.csv"
+            contract_df.to_csv(contract_csv_path, index=False, encoding="utf-8-sig", quoting=1)
+            print(f"  [保存] {contract_csv_path.name}")
+            print(f"  [数据] 共 {len(contract_df)} 行")
+        except Exception as e:
+            logger.error("PUR_Contract 数据拉取失败: %s", e, exc_info=True)
+            print(f"  [错误] PUR_Contract 数据拉取失败: {e}")
+            import traceback
+            traceback.print_exc()
+        finally:
+            if en_client is not None:
+                try:
+                    en_client.close()
+                except Exception:
+                    pass
+
+    # 步骤21: 导出 STK_MisDelivery（其他出库单，新模板 STK_MisDelivery_其他出库单_英文模板.xlsx）
+    if form == "all" or form == MISDELIVERY_FORM_KEY:
+        print(f"\n[步骤21] 导出 {MISDELIVERY_FORM_KEY}（其他出库单）")
+        en_client = None
+        try:
+            en_client = _client_with_locale(1033)
+            all_rows = []
+            start_row, limit = 0, 2000
+            total_fetched = 0
+            print(f"  [字段] {len(MISDELIVERY_FIELDS)} 个")
+            print(f"  [过滤] {MISDELIVERY_DATE_FILTER}")
+            print("  [语言] LCID 1033（英文名称）")
+            print("  [数据] 正在分页查询...")
+            while True:
+                rows = en_client.execute_bill_query({
+                    "FormId": MISDELIVERY_FORM_KEY,
+                    "FieldKeys": ",".join(MISDELIVERY_FIELDS),
+                    "FilterString": MISDELIVERY_DATE_FILTER,
+                    "OrderString": "FBillNo DESC",
+                    "TopRowCount": 0,
+                    "StartRow": start_row,
+                    "Limit": limit,
+                })
+                if not rows:
+                    break
+                all_rows.extend(rows)
+                total_fetched += len(rows)
+                print(f"    已获取 {total_fetched} 行...")
+                if len(rows) < limit:
+                    break
+                start_row += limit
+
+            misdelivery_df = pd.DataFrame(all_rows, columns=MISDELIVERY_FIELDS)
+
+            # 1033 名称缺失时用 2052 名称兜底
+            _fill_blank_names(misdelivery_df, "FDeptId.FName", "FDeptId", "BD_Department", client, "领料部门")
+            _fill_blank_names(misdelivery_df, "FPickerId.FName", "FPickerId", "BD_Empinfo", client, "领料人")
+            _fill_blank_names(misdelivery_df, "FStockId.FName", "FStockId", "BD_STOCK", client, "发货仓库")
+            _fill_blank_names(misdelivery_df, "FUnitID.FName", "FUnitID", "BD_UNIT", client, "单位")
+
+            # 辅助属性（包装规格名）：复用 PO2024 的缓存，缺失的通过 View 解析
+            if "FAuxPropId" in misdelivery_df.columns:
+                aux_ids = [
+                    str(int(float(v))) for v in misdelivery_df["FAuxPropId"].dropna().unique()
+                    if str(v).strip() not in ("", "0", "0.0", "nan", "None")
+                ]
+                if aux_ids:
+                    seed = _load_generic_mapping("pickmtrl_aux_prop_name_map")
+                    cur = _load_generic_mapping("po_aux_prop_name_map")
+                    merged = {**seed, **cur}
+                    _save_generic_mapping("po_aux_prop_name_map", merged)
+                    _resolve_aux_prop_names(client, MISDELIVERY_FORM_KEY, misdelivery_df, aux_ids, "po_aux_prop_name_map")
+                    print(f"  [辅助属性] 已解析 {len(aux_ids)} 个辅助属性ID")
+
+            # 仓位弹性域（地面/线边仓位）：EBQ 不支持 FSTOCKLOCID__FF* 字段，
+            # 且该弹性域在当前账套未启用（抽样单据均为空），与模板样例一致保持空白。
+            misdelivery_df["__BIN_GROUND_CODE__"] = ""
+            misdelivery_df["__BIN_GROUND_NAME__"] = ""
+            misdelivery_df["__BIN_LINE_CODE__"] = ""
+            misdelivery_df["__BIN_LINE_NAME__"] = ""
+
+            misdelivery_csv_path = DATA_DIR / f"{MISDELIVERY_FORM_KEY}_{RUN_TS}.csv"
+            misdelivery_df.to_csv(misdelivery_csv_path, index=False, encoding="utf-8-sig", quoting=1)
+            print(f"  [保存] {misdelivery_csv_path.name}")
+            print(f"  [数据] 共 {len(misdelivery_df)} 行")
+        except Exception as e:
+            logger.error("STK_MisDelivery 数据拉取失败: %s", e, exc_info=True)
+            print(f"  [错误] STK_MisDelivery 数据拉取失败: {e}")
             import traceback
             traceback.print_exc()
         finally:
@@ -8618,6 +8917,13 @@ def generate_customer_excel(lang: str = "EN") -> None:
         return
     print(f"  [表头] {len(h0)} 列")
 
+    # 模板缺列兜底：确保输出始终包含“创建日期/创建人”两列
+    extra_cols = ["创建日期", "创建人"] if lang == "CN" else ["Created on", "Created by"]
+    for extra in extra_cols:
+        if extra not in h0:
+            h0 = h0 + [extra]
+            print(f"  [表头] 模板缺少新列，自动追加: {extra}")
+
     # ── 3. 读数据 ────────────────────────────────────────────────────────────
     data_path = _resolve_local_csv(BD_CUSTOMER_FORM_ID)
     if not data_path:
@@ -8672,7 +8978,7 @@ def generate_customer_excel(lang: str = "EN") -> None:
 
             if data_col in CUSTOMER_STATUS_MAP:
                 output_row[tpl_idx] = CUSTOMER_STATUS_MAP[data_col].get(text, text)
-            elif data_col == "FApproveDate":
+            elif data_col in ("FApproveDate", "FCreateDate"):
                 # 模板中该列为纯文本日期（如 2025/6/5），不带前导零、不带时间
                 dt = _format_date(text)
                 if isinstance(dt, datetime):
@@ -9311,6 +9617,287 @@ def generate_purchaseorder2024_excel(lang: str = "EN") -> None:
     print(f"  [完成] 共写入 {written} 行")
 
 
+def generate_contract_excel(lang: str = "EN") -> None:
+    """生成采购合同 Excel（模板：PUR_Contract_采购合同_英文模板.xlsx，2023-01-01 起）。"""
+    if lang != "EN":
+        print(f"[跳过] 采购合同暂无{('中文' if lang == 'CN' else lang)}模板，仅支持英文版")
+        return
+    print("[开始] 生成采购合同 Excel (英文)")
+    OUTPUT_DIR.mkdir(exist_ok=True)
+
+    # ── 1. 找模板 ────────────────────────────────────────────────────────────
+    template_files = sorted(TEMPLATE_DIR.glob("PUR_Contract*英文模板.xlsx"))
+    if not template_files:
+        print(f"  [错误] 找不到模板：{TEMPLATE_DIR / 'PUR_Contract*英文模板.xlsx'}")
+        return
+    template_path = template_files[0]
+    print(f"  [模板] {template_path.name}")
+
+    # ── 2. 读模板表头 ────────────────────────────────────────────────────────
+    try:
+        wb_tpl = openpyxl.load_workbook(template_path, data_only=True)
+        ws_tpl = wb_tpl[wb_tpl.sheetnames[0]]
+        h0 = [
+            str(ws_tpl.cell(row=1, column=col).value).strip()
+            if ws_tpl.cell(row=1, column=col).value is not None else ""
+            for col in range(1, ws_tpl.max_column + 1)
+        ]
+        wb_tpl.close()
+    except Exception as e:
+        print(f"  [错误] 读取模板失败: {e}")
+        return
+    print(f"  [表头] {len(h0)} 列")
+
+    # ── 3. 读数据 ────────────────────────────────────────────────────────────
+    data_path = _resolve_local_csv(CONTRACT_FORM_KEY)
+    if not data_path:
+        print("  [错误] 找不到采购合同数据文件")
+        print("         请先运行一次不带 --skip-fetch 的同步以生成 data/PUR_Contract_*.csv")
+        return
+    print(f"  [数据] {data_path.name}")
+    df = pd.read_csv(data_path, encoding="utf-8-sig", dtype=str).fillna("")
+    data_cols = df.columns.tolist()
+    print(f"  [数据] {len(df)} 行, {len(data_cols)} 列")
+
+    # ── 4. 辅助属性名称映射（复用 PO2024 缓存） ──────────────────────────────
+    aux_name_map = _load_generic_mapping("po_aux_prop_name_map")
+    seed = _load_generic_mapping("pickmtrl_aux_prop_name_map")
+    for k, v in seed.items():
+        aux_name_map.setdefault(k, v)
+
+    # ── 5. 模板列 → 数据列（按位置映射） ─────────────────────────────────────
+    field_mapping: dict[int, str] = {}
+    for tpl_idx, data_col in enumerate(CONTRACT_COLUMN_MAP):
+        if tpl_idx >= len(h0):
+            break
+        if data_col in ("__SUPPLIER_CN__", "__AUX_PROP__", "__NOT_INBOUND__"):
+            field_mapping[tpl_idx] = data_col
+        elif data_col in data_cols:
+            field_mapping[tpl_idx] = data_col
+    print(f"  [映射] 命中 {len(field_mapping)}/{len(h0)} 个模板列")
+    unmatched_idx = [i + 1 for i in range(len(h0)) if i not in field_mapping]
+    if unmatched_idx:
+        print(f"  [提醒] 以下模板列未匹配到数据字段(列号): {unmatched_idx}")
+
+    # ── 6. 输出文件 ─────────────────────────────────────────────────────────
+    output_name = "K3_Purchase_Contracts.xlsx"
+    output_path = OUTPUT_DIR / output_name
+    try:
+        output_path.unlink()
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        print(f"  [警告] 文件被占用，跳过删除: {output_path.name}")
+    print(f"  [输出] {output_path.name}")
+
+    # ── 7. 写入（write_only 高速模式） ───────────────────────────────────────
+    from openpyxl.cell import WriteOnlyCell
+
+    workbook = openpyxl.Workbook(write_only=True)
+    ws = workbook.create_sheet("Sheet1")
+    ws.append(h0)
+
+    written = 0
+    for _, row in df.iterrows():
+        output_row: list[object] = [""] * len(h0)
+        for tpl_idx, data_col in field_mapping.items():
+            if data_col == "__SUPPLIER_CN__":
+                cn = str(row.get("FSupplierId.FName_CN", "")).strip()
+                output_row[tpl_idx] = cn if cn and cn.lower() not in ("nan", "none") else ""
+                continue
+            if data_col == "__AUX_PROP__":
+                aid = _id_str(row.get("FAuxPropId"))
+                info = aux_name_map.get(aid) if aid else None
+                if isinstance(info, dict):
+                    output_row[tpl_idx] = str(info.get("en") or info.get("cn") or "")
+                elif isinstance(info, str):
+                    output_row[tpl_idx] = info
+                continue
+            if data_col == "__NOT_INBOUND__":
+                # 未入库合同&订单数量 = 合同数量 - 入库数量
+                try:
+                    qty = float(str(row.get("FQty", "")).strip() or 0)
+                    inbound = float(str(row.get("FBaseAPJoinQty", "")).strip() or 0)
+                    output_row[tpl_idx] = qty - inbound
+                except (TypeError, ValueError):
+                    output_row[tpl_idx] = ""
+                continue
+            val = row[data_col]
+            if pd.isna(val):
+                continue
+            text = str(val).strip()
+            if not text or text.lower() in ("nan", "none"):
+                continue
+
+            if data_col in CONTRACT_STATUS_MAP:
+                output_row[tpl_idx] = CONTRACT_STATUS_MAP[data_col].get(text, text)
+            elif data_col in ("FORDERJOINQTY", "FBaseAPJoinQty"):
+                try:
+                    output_row[tpl_idx] = float(text) if float(text) != 0 else ""
+                except (TypeError, ValueError):
+                    output_row[tpl_idx] = _clean_string(text)
+            elif data_col in ("FDate", "FEndDate"):
+                output_row[tpl_idx] = _format_date(text)
+            elif data_col in CONTRACT_NUMBER_FORMATS:
+                try:
+                    output_row[tpl_idx] = float(text)
+                except (TypeError, ValueError):
+                    output_row[tpl_idx] = _clean_string(text)
+            else:
+                output_row[tpl_idx] = _clean_string(text).replace("\r\n", "\n").replace("\r", "\n")
+
+        out_cells = []
+        for tpl_idx, value in enumerate(output_row):
+            cell = WriteOnlyCell(ws, value=value)
+            data_col = field_mapping.get(tpl_idx)
+            if data_col in ("FDate", "FEndDate"):
+                cell.number_format = "yyyy/M/d"
+            elif data_col in CONTRACT_NUMBER_FORMATS:
+                cell.number_format = CONTRACT_NUMBER_FORMATS[data_col]
+            out_cells.append(cell)
+        ws.append(out_cells)
+        written += 1
+
+    _save_workbook(workbook, output_path)
+    print(f"  [完成] 共写入 {written} 行")
+
+
+def generate_misdelivery_excel(lang: str = "EN") -> None:
+    """生成其他出库单 Excel（模板：STK_MisDelivery_其他出库单_英文模板.xlsx，2023-01-01 起）。"""
+    if lang != "EN":
+        print(f"[跳过] 其他出库单暂无{('中文' if lang == 'CN' else lang)}模板，仅支持英文版")
+        return
+    print("[开始] 生成其他出库单 Excel (英文)")
+    OUTPUT_DIR.mkdir(exist_ok=True)
+
+    # ── 1. 找模板 ────────────────────────────────────────────────────────────
+    template_files = sorted(TEMPLATE_DIR.glob("STK_MisDelivery*英文模板.xlsx"))
+    if not template_files:
+        print(f"  [错误] 找不到模板：{TEMPLATE_DIR / 'STK_MisDelivery*英文模板.xlsx'}")
+        return
+    template_path = template_files[0]
+    print(f"  [模板] {template_path.name}")
+
+    # ── 2. 读模板表头 ────────────────────────────────────────────────────────
+    try:
+        wb_tpl = openpyxl.load_workbook(template_path, data_only=True)
+        ws_tpl = wb_tpl[wb_tpl.sheetnames[0]]
+        h0 = [
+            str(ws_tpl.cell(row=1, column=col).value).strip()
+            if ws_tpl.cell(row=1, column=col).value is not None else ""
+            for col in range(1, ws_tpl.max_column + 1)
+        ]
+        wb_tpl.close()
+    except Exception as e:
+        print(f"  [错误] 读取模板失败: {e}")
+        return
+    print(f"  [表头] {len(h0)} 列")
+
+    # ── 3. 读数据 ────────────────────────────────────────────────────────────
+    data_path = _resolve_local_csv(MISDELIVERY_FORM_KEY)
+    if not data_path:
+        print("  [错误] 找不到其他出库单数据文件")
+        print("         请先运行一次不带 --skip-fetch 的同步以生成 data/STK_MisDelivery_*.csv")
+        return
+    print(f"  [数据] {data_path.name}")
+    df = pd.read_csv(data_path, encoding="utf-8-sig", dtype=str).fillna("")
+    data_cols = df.columns.tolist()
+    print(f"  [数据] {len(df)} 行, {len(data_cols)} 列")
+
+    # ── 4. 辅助属性名称映射（复用 PO2024 缓存） ──────────────────────────────
+    aux_name_map = _load_generic_mapping("po_aux_prop_name_map")
+    seed = _load_generic_mapping("pickmtrl_aux_prop_name_map")
+    for k, v in seed.items():
+        aux_name_map.setdefault(k, v)
+
+    # ── 5. 模板列 → 数据列（按位置映射） ─────────────────────────────────────
+    field_mapping: dict[int, str] = {}
+    for tpl_idx, data_col in enumerate(MISDELIVERY_COLUMN_MAP):
+        if tpl_idx >= len(h0):
+            break
+        if data_col.startswith("__") and data_col.endswith("__"):
+            field_mapping[tpl_idx] = data_col
+        elif data_col in data_cols:
+            field_mapping[tpl_idx] = data_col
+    print(f"  [映射] 命中 {len(field_mapping)}/{len(h0)} 个模板列")
+    unmatched_idx = [i + 1 for i in range(len(h0)) if i not in field_mapping]
+    if unmatched_idx:
+        print(f"  [提醒] 以下模板列未匹配到数据字段(列号): {unmatched_idx}")
+
+    # ── 6. 输出文件 ─────────────────────────────────────────────────────────
+    output_name = "K3_Other_Outbound.xlsx"
+    output_path = OUTPUT_DIR / output_name
+    try:
+        output_path.unlink()
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        print(f"  [警告] 文件被占用，跳过删除: {output_path.name}")
+    print(f"  [输出] {output_path.name}")
+
+    # ── 7. 写入（write_only 高速模式） ───────────────────────────────────────
+    from openpyxl.cell import WriteOnlyCell
+
+    workbook = openpyxl.Workbook(write_only=True)
+    ws = workbook.create_sheet("Sheet1")
+    ws.append(h0)
+
+    written = 0
+    for _, row in df.iterrows():
+        output_row: list[object] = [""] * len(h0)
+        for tpl_idx, data_col in field_mapping.items():
+            if data_col == "__AUX_PROP__":
+                aid = _id_str(row.get("FAuxPropId"))
+                info = aux_name_map.get(aid) if aid else None
+                if isinstance(info, dict):
+                    output_row[tpl_idx] = str(info.get("en") or info.get("cn") or "")
+                elif isinstance(info, str):
+                    output_row[tpl_idx] = info
+                continue
+            if data_col.startswith("__BIN_"):
+                output_row[tpl_idx] = str(row.get(data_col, "")).strip()
+                continue
+            val = row[data_col]
+            if pd.isna(val):
+                continue
+            text = str(val).strip()
+            if not text or text.lower() in ("nan", "none"):
+                continue
+
+            if data_col in MISDELIVERY_STATUS_MAP:
+                output_row[tpl_idx] = MISDELIVERY_STATUS_MAP[data_col].get(text, text)
+            elif data_col == "FDate":
+                output_row[tpl_idx] = _format_date(text)
+            elif data_col == "FAmount":
+                # 模板样例中总成本为 0 时留空
+                try:
+                    output_row[tpl_idx] = float(text) if float(text) != 0 else ""
+                except (TypeError, ValueError):
+                    output_row[tpl_idx] = _clean_string(text)
+            elif data_col in MISDELIVERY_NUMBER_FORMATS:
+                try:
+                    output_row[tpl_idx] = float(text)
+                except (TypeError, ValueError):
+                    output_row[tpl_idx] = _clean_string(text)
+            else:
+                output_row[tpl_idx] = _clean_string(text).replace("\r\n", "\n").replace("\r", "\n")
+
+        out_cells = []
+        for tpl_idx, value in enumerate(output_row):
+            cell = WriteOnlyCell(ws, value=value)
+            data_col = field_mapping.get(tpl_idx)
+            if data_col == "FDate":
+                cell.number_format = "yyyy/M/d"
+            elif data_col in MISDELIVERY_NUMBER_FORMATS:
+                cell.number_format = MISDELIVERY_NUMBER_FORMATS[data_col]
+            out_cells.append(cell)
+        ws.append(out_cells)
+        written += 1
+
+    _save_workbook(workbook, output_path)
+    print(f"  [完成] 共写入 {written} 行")
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # 通用中文模板导出（发货通知单 / 生产汇报单）
 # ══════════════════════════════════════════════════════════════════════════════
@@ -9662,8 +10249,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="ENG_BOM & PLN_FORECAST & PLN_PLANORDER & PRD_MO & PUR_PurchaseOrder 数据同步与导入 Excel 生成")
     parser.add_argument("--skip-fetch", action="store_true", help="跳过金蝶拉取")
     parser.add_argument("--form", type=str, default="all",
-                        choices=["all", "BD_MATERIAL", "ENG_BOM", "PLN_FORECAST", "PLN_PLANORDER", "PRD_MO", "PUR_PurchaseOrder", "PUR_PurchaseOrder2024", "PRD_INSTOCK", "STK_Inventory", "PRD_PickMtrl", "SAL_OUTSTOCK", "BD_Supplier", "BD_Customer", "STK_InStock", "PUR_ReceiveBill", "SAL_SaleOrder", "AP_Payable", "SAL_DELIVERYNOTICE", "PRD_MORPT"],
-                        help="指定要处理的表单，支持: all(全部), BD_MATERIAL(物料基础资料), ENG_BOM(物料清单), PLN_FORECAST(预测单), PLN_PLANORDER(计划订单), PRD_MO(生产订单), PUR_PurchaseOrder(采购订单), PUR_PurchaseOrder2024(采购订单2024起), PRD_INSTOCK(生产入库单), STK_Inventory(即时库存), PRD_PickMtrl(生产领料单), SAL_OUTSTOCK(销售出库单), BD_Supplier(供应商), BD_Customer(客户), STK_InStock(采购入库单), PUR_ReceiveBill(收料通知单), SAL_SaleOrder(销售订单), AP_Payable(应付单), SAL_DELIVERYNOTICE(发货通知单), PRD_MORPT(生产汇报单)")
+                        choices=["all", "BD_MATERIAL", "ENG_BOM", "PLN_FORECAST", "PLN_PLANORDER", "PRD_MO", "PUR_PurchaseOrder", "PUR_PurchaseOrder2024", "PUR_Contract", "STK_MisDelivery", "PRD_INSTOCK", "STK_Inventory", "PRD_PickMtrl", "SAL_OUTSTOCK", "BD_Supplier", "BD_Customer", "STK_InStock", "PUR_ReceiveBill", "SAL_SaleOrder", "AP_Payable", "SAL_DELIVERYNOTICE", "PRD_MORPT"],
+                        help="指定要处理的表单，支持: all(全部), BD_MATERIAL(物料基础资料), ENG_BOM(物料清单), PLN_FORECAST(预测单), PLN_PLANORDER(计划订单), PRD_MO(生产订单), PUR_PurchaseOrder(采购订单), PUR_PurchaseOrder2024(采购订单2024起), PUR_Contract(采购合同), STK_MisDelivery(其他出库单), PRD_INSTOCK(生产入库单), STK_Inventory(即时库存), PRD_PickMtrl(生产领料单), SAL_OUTSTOCK(销售出库单), BD_Supplier(供应商), BD_Customer(客户), STK_InStock(采购入库单), PUR_ReceiveBill(收料通知单), SAL_SaleOrder(销售订单), AP_Payable(应付单), SAL_DELIVERYNOTICE(发货通知单), PRD_MORPT(生产汇报单)")
     parser.add_argument("--lang", type=str, default="EN",
                         choices=["ALL", "CN", "EN"],
                         help="输出语言版本: ALL(中英文都输出), CN(仅中文), EN(仅英文，默认)")
@@ -9720,6 +10307,14 @@ def main() -> None:
     # 7b. 生成采购订单2024 Excel（新模板，供应链文件夹）
     if args.form == "all" or args.form == PO2024_FORM_KEY:
         generate_purchaseorder2024_excel("EN")
+
+    # 7c. 生成采购合同 Excel（新模板，供应链文件夹）
+    if args.form == "all" or args.form == CONTRACT_FORM_KEY:
+        generate_contract_excel("EN")
+
+    # 7d. 生成其他出库单 Excel（新模板，供应链文件夹）
+    if args.form == "all" or args.form == MISDELIVERY_FORM_KEY:
+        generate_misdelivery_excel("EN")
 
     # 8. 生成生产入库单 Excel
     if args.form == "all" or args.form == "PRD_INSTOCK":
