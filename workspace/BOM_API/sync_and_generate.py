@@ -932,6 +932,7 @@ MISDELIVERY_FIELDS = [
     "FLot",                             # Lot No. ID（兜底）
     "FLot.FNumber",                     # Lot No.
     "FStockLocId",                      # Bin ID（弹性域地面/线边仓位解析用）
+    "FCreateDate",                      # Created on（Basic Info 创建日期）
 ]
 
 # 模板列顺序 → 数据列（位置映射，与 STK_MisDelivery_其他出库单_英文模板.xlsx 18 列表头一致）
@@ -954,6 +955,7 @@ MISDELIVERY_COLUMN_MAP = [
     "__BIN_GROUND_NAME__",              # 16 Bin Ground Location Name
     "__BIN_LINE_CODE__",                # 17 Bin Line-side Location Code
     "__BIN_LINE_NAME__",                # 18 Bin Line-side Location Name
+    "FCreateDate",                      # 19 Created on（Basic Info）
 ]
 
 MISDELIVERY_STATUS_MAP = {
@@ -9825,7 +9827,7 @@ def generate_misdelivery_excel(lang: str = "EN") -> None:
         print(f"  [提醒] 以下模板列未匹配到数据字段(列号): {unmatched_idx}")
 
     # ── 6. 输出文件 ─────────────────────────────────────────────────────────
-    output_name = "K3_Other_Outbound.xlsx"
+    output_name = "Miscellaneous Delivery List.xlsx"
     output_path = OUTPUT_DIR / output_name
     try:
         output_path.unlink()
@@ -9866,7 +9868,7 @@ def generate_misdelivery_excel(lang: str = "EN") -> None:
 
             if data_col in MISDELIVERY_STATUS_MAP:
                 output_row[tpl_idx] = MISDELIVERY_STATUS_MAP[data_col].get(text, text)
-            elif data_col == "FDate":
+            elif data_col in ("FDate", "FCreateDate"):
                 output_row[tpl_idx] = _format_date(text)
             elif data_col == "FAmount":
                 # 模板样例中总成本为 0 时留空
@@ -9886,7 +9888,7 @@ def generate_misdelivery_excel(lang: str = "EN") -> None:
         for tpl_idx, value in enumerate(output_row):
             cell = WriteOnlyCell(ws, value=value)
             data_col = field_mapping.get(tpl_idx)
-            if data_col == "FDate":
+            if data_col in ("FDate", "FCreateDate"):
                 cell.number_format = "yyyy/M/d"
             elif data_col in MISDELIVERY_NUMBER_FORMATS:
                 cell.number_format = MISDELIVERY_NUMBER_FORMATS[data_col]

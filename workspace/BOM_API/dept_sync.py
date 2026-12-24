@@ -41,7 +41,7 @@ FILE_DEPARTMENTS = {
     "k3_payables.xlsx": "Finance_Department",                  # 应付单放财务
     "k3_purchaseorder_2026.xlsx": "Supply_Chain_Department",   # 采购订单2024放供应链
     "k3_purchase_contracts.xlsx": "Supply_Chain_Department",  # 采购合同放供应链
-    "k3_other_outbound.xlsx": "Supply_Chain_Department",      # 其他出库单放供应链
+    "miscellaneous delivery list.xlsx": "Supply_Chain_Department",  # 其他出库单放供应链
 }
 
 _IS_WSL = sys.platform.startswith("linux")
